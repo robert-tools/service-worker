@@ -8,7 +8,8 @@
         ],
         "types": [
             "node",
-            "@types/jest"
+            "@types/jest",
+            "@types/serviceworker"
         ],
         "allowJs": true,
         "skipLibCheck": true,

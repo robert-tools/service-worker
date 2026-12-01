@@ -22,8 +22,9 @@ service-worker('hello'); // 'service-worker: hello'
 
 After an npm install with `npm i` the following commands are available:
 
-* initialize placeholders: `npm run init <semantic>`
-* release a new version: `npm run release <semantic>`
+* install a service worker: `install(event, self, CACHE_NAME, CORE_ASSETS)`
+* activate a service worker: `activate(event, self, CACHE_NAME)`
+* handle fetch events: `fetchHandler(event, self, CACHE_NAME)`
 
 ## ⚖️ Notes
 
