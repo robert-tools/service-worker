@@ -1,10 +1,10 @@
 {
     "$schema": "https://willi84.github.io/project-tracking-record/project.schema.json",
-    "🗂️ name": "@robert.tools/sample",
-    "🎯 goal": "<description>",
-    "🔖 version": "1.1.10",
+    "🗂️ name": "@robert.tools/service-worker",
+    "🎯 goal": "Service Worker functionality to provide PWAs",
+    "🔖 version": "1.0.0",
     "📄 id": "ROB-005",
-    "⚖️ license": "<license>",
-    "👩 author": "<author>",
+    "⚖️ license": "MIT",
+    "👩 author": "Robert Willemelis",
     "🚦 status": "active"
 }

@@ -1,9 +1,9 @@
 /**
  * ⚒️ wallaby.js configuration
- * @version <version>
- * @date <date>
- * @license <license>
- * @author <author> <github.com/<user>>
+ * @version 1.0.0
+ * @date 2026-12-01
+ * @license MIT
+ * @author Robert Willemelis <github.com/willi84>
  */
 module.exports = function () {
     return {};

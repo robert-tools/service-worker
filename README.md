@@ -1,21 +1,21 @@
-# 🗂️ @robert.tools/sample
+# 🗂️ @robert.tools/service-worker
 
-<description>
+Service Worker functionality to provide PWAs
 
 ## 📜 Usage
 
 ### 🟢 Installation
 
 ```bash
-npm install @robert.tools/sample
+npm install @robert.tools/service-worker
 ```
 
 ### 📝 Sample usage
 
 ```typescript
-import { <name> } from '@robert.tools/sample';
+import { service-worker } from '@robert.tools/service-worker';
 
-<name>('hello'); // '<name>: hello'
+service-worker('hello'); // 'service-worker: hello'
 ```
 
 ## 🗃️ commands
