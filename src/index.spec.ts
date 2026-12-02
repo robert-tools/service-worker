@@ -1,7 +1,7 @@
 /**
  * 🧪 testing module
- * @version 1.0.0
- * @date 2026-12-01
+ * @version 1.0.1
+ * @date 2026-12-02
  * @license MIT
  * @author Robert Willemelis <github.com/willi84>
  */
@@ -22,6 +22,9 @@ const REQUEST = (opts: any) => {
     };
 };
 
+const installPromise = (event: ExtendableEvent) =>
+    jest.mocked(event.waitUntil).mock.calls[0][0];
+
 const createResponse = (ok = true, status = 200, body = 'cached') => {
     return {
         ok,
@@ -31,7 +34,7 @@ const createResponse = (ok = true, status = 200, body = 'cached') => {
     };
 };
 describe('mock ExtendableEvent', () => {
-    let extendableEvent: ExtendableEvent;
+    let extendbleEvent: ExtendableEvent;
     let fetchEvent: FetchEvent;
     let cachedResponse: Response;
     let self: ServiceWorkerGlobalScope;
@@ -40,7 +43,7 @@ describe('mock ExtendableEvent', () => {
     const localhost = 'http://localhost';
     const putMock = MOCK_VALUE(undefined);
     beforeEach(() => {
-        extendableEvent = {
+        extendbleEvent = {
             waitUntil: jest.fn(),
         } as unknown as ExtendableEvent;
         cachedResponse = createResponse() as unknown as Response;
@@ -71,9 +74,69 @@ describe('mock ExtendableEvent', () => {
     });
     describe('✅️ install()', () => {
         const FN = install;
+        it('should cache all specified assets during install', async () => {
+            const addMock = jest.fn().mockResolvedValue(undefined); // Mock for caches.addAll to simulate successful caching
+
+            self.caches.open = MOCK_VALUE({ add: addMock });
+
+            FN(extendbleEvent, self, CACHE_NAME, assets);
+
+            await installPromise(extendbleEvent);
+
+            expect(extendbleEvent.waitUntil).toHaveBeenCalledTimes(1);
+            expect(self.caches.open).toHaveBeenCalledWith(CACHE_NAME);
+            expect(addMock).toHaveBeenCalledTimes(assets.length);
+
+            for (const asset of assets) {
+                expect(addMock).toHaveBeenCalledWith(asset);
+            }
+
+            expect(self.skipWaiting).toHaveBeenCalledTimes(1);
+            expect(spy).not.toHaveBeenCalled();
+        });
+
+        it('should continue caching when one asset is unavailable', async () => {
+            const unavailableAsset = assets[1];
+            const error = new Error('404 Not Found');
+
+            const addMock = jest.fn((asset: string) => {
+                if (asset === unavailableAsset) {
+                    return Promise.reject(error);
+                }
+
+                return Promise.resolve();
+            });
+
+            self.caches.open = MOCK_VALUE({ add: addMock });
+
+            FN(extendbleEvent, self, CACHE_NAME, assets);
+
+            await expect(installPromise(extendbleEvent)).resolves.toBeDefined();
+
+            expect(extendbleEvent.waitUntil).toHaveBeenCalledTimes(1);
+            expect(self.caches.open).toHaveBeenCalledWith(CACHE_NAME);
+            expect(addMock).toHaveBeenCalledTimes(assets.length);
+
+            for (const asset of assets) {
+                expect(addMock).toHaveBeenCalledWith(asset);
+            }
+
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(spy).toHaveBeenCalledWith(
+                `[sw] couldn't cache ${unavailableAsset}`,
+                error
+            );
+
+            expect(spy).not.toHaveBeenCalledWith(
+                '[sw] cache install failed',
+                expect.any(Error)
+            );
+
+            expect(self.skipWaiting).toHaveBeenCalledTimes(1);
+        });
         it('should cache the specified assets during install', () => {
-            FN(extendableEvent, self, CACHE_NAME, assets);
-            expect(extendableEvent.waitUntil).toHaveBeenCalled();
+            FN(extendbleEvent, self, CACHE_NAME, assets);
+            expect(extendbleEvent.waitUntil).toHaveBeenCalled();
             expect(self.skipWaiting).toHaveBeenCalled();
             expect(spy).not.toHaveBeenCalledWith(
                 '[sw] cache install failed',
@@ -83,9 +146,9 @@ describe('mock ExtendableEvent', () => {
         it('should throw a warnings when cache open fails', async () => {
             const error = new Error('Cache open failed');
             self.caches.open = REJECTED_VALUE(error);
-            FN(extendableEvent, self, CACHE_NAME, assets);
-            await jest.mocked(extendableEvent.waitUntil).mock.calls[0][0]; // wait till mock is called
-            expect(extendableEvent.waitUntil).toHaveBeenCalled();
+            FN(extendbleEvent, self, CACHE_NAME, assets);
+            await jest.mocked(extendbleEvent.waitUntil).mock.calls[0][0]; // wait till mock is called
+            expect(extendbleEvent.waitUntil).toHaveBeenCalled();
             expect(spy).toHaveBeenCalledWith(
                 '[sw] cache install failed',
                 expect.any(Error)
@@ -95,15 +158,15 @@ describe('mock ExtendableEvent', () => {
     describe('✅ activate()', () => {
         it('should claim clients during activate', async () => {
             const FN = activate; // Replace with actual activate function if available
-            FN(extendableEvent, self, CACHE_NAME);
-            await jest.mocked(extendableEvent.waitUntil).mock.calls[0][0]; // wait till mock is called
-            expect(extendableEvent.waitUntil).toHaveBeenCalled();
+            FN(extendbleEvent, self, CACHE_NAME);
+            await jest.mocked(extendbleEvent.waitUntil).mock.calls[0][0]; // wait till mock is called
+            expect(extendbleEvent.waitUntil).toHaveBeenCalled();
             expect(self.clients.claim).toHaveBeenCalled();
         });
         it('should delete old caches during activate', async () => {
             const FN = activate;
-            FN(extendableEvent, self, CACHE_NAME);
-            await jest.mocked(extendableEvent.waitUntil).mock.calls[0][0]; // wait till mock is called
+            FN(extendbleEvent, self, CACHE_NAME);
+            await jest.mocked(extendbleEvent.waitUntil).mock.calls[0][0]; // wait till mock is called
             expect(self.caches.delete).toHaveBeenCalledWith(OLD_CACHE);
         });
     });

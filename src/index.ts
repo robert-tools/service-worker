@@ -15,7 +15,16 @@ export const install = (
     event.waitUntil(
         self.caches
             .open(CACHE_NAME)
-            .then((cache) => cache.addAll(CORE_ASSETS))
+            .then((cache) =>
+                Promise.all(
+                    CORE_ASSETS.map((asset) =>
+                        cache.add(asset).catch((error) => {
+                            // eslint-disable-next-line no-console
+                            console.warn(`[sw] couldn't cache ${asset}`, error);
+                        })
+                    )
+                )
+            )
             .catch((error) => {
                 // eslint-disable-next-line no-console
                 console.warn('[sw] cache install failed', error);

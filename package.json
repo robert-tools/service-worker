@@ -1,6 +1,6 @@
 {
     "name": "@robert.tools/service-worker",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Service Worker functionality to provide PWAs",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
