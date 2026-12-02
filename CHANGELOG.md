@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+### ✨ improvements
+
+- send current service worker version in response to GET_VERSION message
+
 ## 1.0.1
 
 ### 🐛 bug fixes

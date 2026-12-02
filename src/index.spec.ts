@@ -1,15 +1,19 @@
 /**
  * 🧪 testing module
- * @version 1.0.1
+ * @version 1.1.0
  * @date 2026-12-02
  * @license MIT
  * @author Robert Willemelis <github.com/willi84>
  */
-import { activate, fetchHandler, install } from './index';
+import { activate, fetchHandler, install, sendVersion } from './index';
 
 const CACHE_NAME = 'test-cache';
 const OLD_CACHE = 'old-cache';
 const HOST = 'http://localhost';
+
+jest.mock('../package.json', () => ({
+    version: '1.2.x',
+}));
 
 const MOCK_VALUE = (value: any) => jest.fn().mockResolvedValue(value);
 const REJECTED_VALUE = (error: any) => jest.fn().mockRejectedValue(error);
@@ -252,6 +256,21 @@ describe('mock ExtendableEvent', () => {
             Object.assign(fetchEvent, { request });
             FN(fetchEvent, self, CACHE_NAME);
             expect(fetchEvent.respondWith).not.toHaveBeenCalled();
+        });
+    });
+    describe('sendVersion', () => {
+        const FN = sendVersion;
+        it('should respond with SW_VERSION message', () => {
+            // mock event for GET_VERSION message
+            const event = {
+                data: { type: 'GET_VERSION' },
+                source: { postMessage: jest.fn() },
+            } as unknown as ExtendableMessageEvent;
+            FN(event);
+            expect(event.source?.postMessage).toHaveBeenCalledWith({
+                type: 'SW_VERSION',
+                version: '1.2.x',
+            });
         });
     });
 });

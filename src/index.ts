@@ -1,3 +1,6 @@
+// use current version
+import { version } from './../package.json';
+
 /**
  * 🎯 Install service worker and cache core assets
  * @param {ExtendableEvent} event ➡️ the install event
@@ -138,4 +141,18 @@ export const fetchHandler = (
             });
         })
     );
+};
+
+/**
+ * 🎯 Sends the current service worker version in response to a GET_VERSION message.
+ * @param {ExtendableMessageEvent} event ➡️ The message event containing the GET_VERSION request.
+ * @returns {void} 📤 Sends the SW_VERSION message if the event type is GET_VERSION.
+ */
+export const sendVersion = (event: ExtendableMessageEvent) => {
+    if (event.data?.type === 'GET_VERSION') {
+        event.source?.postMessage({
+            type: 'SW_VERSION',
+            version,
+        });
+    }
 };
